@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DMart – AI-Based Inventory and Sales Management | Sudhan B</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            dmart: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- React 18 & Babel Standalone CDN for instant zero-install browser execution -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.7);
+    }
+    /* Smooth transitions */
+    * {
+      transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      transition-duration: 150ms;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-white">
+  <div id="root"></div>
+
+  <!-- Main Application Script -->
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, createContext, useContext } = React;
+
+    // --- ICON COMPONENTS (SVG Inline for zero dependencies) ---
+    const IconSparkles = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+      </svg>
+    );
+    const IconDashboard = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" />
+        <rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" />
+      </svg>
+    );
+    const IconTable = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 4h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+    );
+    const IconBrain = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+      </svg>
+    );
+    const IconBoxes = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+      </svg>
+    );
+    const IconTrending = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+      </svg>
+    );
+    const IconMovement = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+      </svg>
+    );
+    const IconBell = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+      </svg>
+    );
+    const IconBuilding = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+      </svg>
+    );
+    const IconGraduation = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+      </svg>
+    );
+    const IconSun = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+      </svg>
+    );
+    const IconMoon = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+      </svg>
+    );
+    const IconCheck = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+    );
+    const IconAlert = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+    );
+    const IconZap = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+      </svg>
+    );
+    const IconSearch = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+    );
+    const IconPackagePlus = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+      </svg>
+    );
+    const IconMenu = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    );
+    const IconClose = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    );
+
+    // --- DATASETS (Exact PPT Benchmarks + Realistic Supermarket SKUs) ---
+    const INITIAL_PRODUCTS_DATA = [
+      // 1. PPT Sample #1
+      {
+        id: 'prod-001',
+        name: 'Aashirvaad Atta (10kg)',
+        category: 'Grocery',
+        openingStock: 1000,
+        unitsSold: 850,
+        remainingStock: 150,
+        salesFrequency: 28.3,
+        movement: 'FAST-MOVING',
+        unitPrice: 420,
+        revenue: 357000,
+        reorderLevel: 200,
+        stockStatus: 'Low Stock',
+        stockPercentage: 15,
+        recommendation: 'Increase reorder batch size by 30%. High stock-out risk within 5 days.',
+        depletionDays: 5.3
+      },
+      // 2. PPT Sample #2
+      {
+        id: 'prod-002',
+        name: 'Coca-Cola 1L Pet Bottle',
+        category: 'Beverages',
+        openingStock: 900,
+        unitsSold: 720,
+        remainingStock: 180,
+        salesFrequency: 24.0,
+        movement: 'FAST-MOVING',
+        unitPrice: 50,
+        revenue: 36000,
+        reorderLevel: 250,
+        stockStatus: 'Reorder Soon',
+        stockPercentage: 20,
+        recommendation: 'Maintain continuous weekly supply pipeline. Peak weekend beverage demand.',
+        depletionDays: 7.5
+      },
+      // 3. PPT Sample #3
+      {
+        id: 'prod-003',
+        name: 'Head & Shoulders Shampoo (340ml)',
+        category: 'Personal Care',
+        openingStock: 500,
+        unitsSold: 350,
+        remainingStock: 150,
+        salesFrequency: 11.6,
+        movement: 'MEDIUM-MOVING',
+        unitPrice: 280,
+        revenue: 98000,
+        reorderLevel: 100,
+        stockStatus: 'In Stock',
+        stockPercentage: 30,
+        recommendation: 'Standard bi-weekly procurement schedule is optimal.',
+        depletionDays: 12.9
+      },
+      // 4. PPT Sample #4
+      {
+        id: 'prod-004',
+        name: 'Lizol Floor Cleaner (1L Citrus)',
+        category: 'Household',
+        openingStock: 300,
+        unitsSold: 120,
+        remainingStock: 180,
+        salesFrequency: 4.0,
+        movement: 'SLOW-MOVING',
+        unitPrice: 195,
+        revenue: 23400,
+        reorderLevel: 80,
+        stockStatus: 'Excess Stock',
+        stockPercentage: 60,
+        recommendation: 'Excess inventory detected. Run promotional bundle with detergents.',
+        depletionDays: 45.0
+      },
+      // 5. PPT Sample #5
+      {
+        id: 'prod-005',
+        name: 'Electric Kettle 1.5L Stainless',
+        category: 'Electronics',
+        openingStock: 80,
+        unitsSold: 45,
+        remainingStock: 35,
+        salesFrequency: 1.5,
+        movement: 'SLOW-MOVING',
+        unitPrice: 899,
+        revenue: 40455,
+        reorderLevel: 15,
+        stockStatus: 'In Stock',
+        stockPercentage: 43.8,
+        recommendation: 'Low turnover velocity. Restrict replenishment until stock drops below 15.',
+        depletionDays: 23.3
+      },
+      // Additional realistic items
+      {
+        id: 'prod-006',
+        name: 'Amul Taaza Fresh Milk (1L)',
+        category: 'Dairy & Bakery',
+        openingStock: 1200,
+        unitsSold: 1120,
+        remainingStock: 80,
+        salesFrequency: 37.3,
+        movement: 'FAST-MOVING',
+        unitPrice: 72,
+        revenue: 80640,
+        reorderLevel: 200,
+        stockStatus: 'Low Stock',
+        stockPercentage: 6.7,
+        recommendation: 'Daily restocking required. High turnover staple.',
+        depletionDays: 2.1
+      },
+      {
+        id: 'prod-007',
+        name: 'Britannia Good Day Butter (600g)',
+        category: 'Snacks',
+        openingStock: 850,
+        unitsSold: 710,
+        remainingStock: 140,
+        salesFrequency: 23.6,
+        movement: 'FAST-MOVING',
+        unitPrice: 110,
+        revenue: 78100,
+        reorderLevel: 180,
+        stockStatus: 'Low Stock',
+        stockPercentage: 16.5,
+        recommendation: 'High sales frequency at checkout aisles. Restock immediately.',
+        depletionDays: 5.9
+      },
+      {
+        id: 'prod-008',
+        name: 'Fortune Sunlite Refined Oil (5L)',
+        category: 'Grocery',
+        openingStock: 650,
+        unitsSold: 540,
+        remainingStock: 110,
+        salesFrequency: 18.0,
+        movement: 'FAST-MOVING',
+        unitPrice: 625,
+        revenue: 337500,
+        reorderLevel: 120,
+        stockStatus: 'Reorder Soon',
+        stockPercentage: 16.9,
+        recommendation: 'Strong weekly staple demand. Initiate purchase order with vendor.',
+        depletionDays: 6.1
+      },
+      {
+        id: 'prod-009',
+        name: 'Surf Excel Matic Front Load (2kg)',
+        category: 'Household',
+        openingStock: 400,
+        unitsSold: 260,
+        remainingStock: 140,
+        salesFrequency: 8.6,
+        movement: 'MEDIUM-MOVING',
+        unitPrice: 460,
+        revenue: 119600,
+        reorderLevel: 80,
+        stockStatus: 'In Stock',
+        stockPercentage: 35.0,
+        recommendation: 'Stable demand pattern. Maintain standard reorder cycle.',
+        depletionDays: 16.2
+      },
+      {
+        id: 'prod-010',
+        name: 'Tata Salt Vacuum Evaporated (1kg)',
+        category: 'Grocery',
+        openingStock: 1100,
+        unitsSold: 940,
+        remainingStock: 160,
+        salesFrequency: 31.3,
+        movement: 'FAST-MOVING',
+        unitPrice: 28,
+        revenue: 26320,
+        reorderLevel: 200,
+        stockStatus: 'Low Stock',
+        stockPercentage: 14.5,
+        recommendation: 'Essential daily staple with constant velocity. Restock priority #1.',
+        depletionDays: 5.1
+      }
+    ];
+
+    const INITIAL_ALERTS_DATA = [
+      {
+        id: 'alt-001',
+        title: 'High Sales Frequency Warning',
+        message: 'Aashirvaad Atta has high sales frequency and remaining stock is critically low (150 units left).',
+        priority: 'Critical',
+        category: 'Grocery',
+        productId: 'prod-001',
+        timestamp: '10 mins ago',
+        read: false,
+        actionRequired: true,
+        actionText: 'Restock Now'
+      },
+      {
+        id: 'alt-002',
+        title: 'Regular Restocking Recommended',
+        message: 'Coca-Cola 1L may require regular restocking due to accelerated weekend consumption.',
+        priority: 'Warning',
+        category: 'Beverages',
+        productId: 'prod-002',
+        timestamp: '35 mins ago',
+        read: false,
+        actionRequired: true,
+        actionText: 'Review Order'
+      },
+      {
+        id: 'alt-003',
+        title: 'Low Movement Velocity',
+        message: 'Electric Kettle has relatively low movement with 35 units unsold after 45 days.',
+        priority: 'Information',
+        category: 'Electronics',
+        productId: 'prod-005',
+        timestamp: '2 hours ago',
+        read: true,
+        actionRequired: false
+      },
+      {
+        id: 'alt-004',
+        title: 'Excess Inventory Risk',
+        message: 'Lizol Floor Cleaner may create excess inventory holding costs. Shelf-life monitoring active.',
+        priority: 'Warning',
+        category: 'Household',
+        productId: 'prod-004',
+        timestamp: '4 hours ago',
+        read: false,
+        actionRequired: true,
+        actionText: 'Apply Discount'
+      },
+      {
+        id: 'alt-005',
+        title: 'Urgent Milk Restock',
+        message: 'Amul Taaza Fresh Milk remaining stock has fallen below safety threshold (80 units).',
+        priority: 'Critical',
+        category: 'Dairy & Bakery',
+        productId: 'prod-006',
+        timestamp: 'Just now',
+        read: false,
+        actionRequired: true,
+        actionText: 'Restock Now'
+      }
+    ];
+
+    const PIPELINE_STEPS = [
+      { step: 1, name: 'Sales Data', subtext: 'Raw transaction streams & billing points', metrics: '14,800 logs / day' },
+      { step: 2, name: 'Data Collection', subtext: 'Centralized telemetry ingestion', metrics: '99.98% ingestion accuracy' },
+      { step: 3, name: 'Data Cleaning & Processing', subtext: 'Normalization & anomaly handling', metrics: '< 120ms processing latency' },
+      { step: 4, name: 'AI / Data Analytics', subtext: 'Machine learning forecasting models', metrics: '94.6% forecast precision' },
+      { step: 5, name: 'Sales Frequency Analysis', subtext: 'Daily run-rate velocity computation', metrics: 'Dynamic moving average' },
+      { step: 6, name: 'Product Classification', subtext: 'Fast vs Medium vs Slow segmentation', metrics: '3 distinct operational tiers' },
+      { step: 7, name: 'Inventory Recommendation', subtext: 'Actionable procurement triggers', metrics: 'Zero stock-outs targeted' }
+    ];
+
+    // --- BADGE COMPONENTS ---
+    const MovementBadge = ({ type, size = "md" }) => {
+      if (type === 'FAST-MOVING') {
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            FAST-MOVING
+          </span>
+        );
+      }
+      if (type === 'MEDIUM-MOVING') {
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            MEDIUM-MOVING
+          </span>
+        );
+      }
+      return (
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30">
+          <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+          SLOW-MOVING
+        </span>
+      );
+    };
+
+    const StockBadge = ({ status }) => {
+      if (status === 'In Stock') {
+        return <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">● In Stock</span>;
+      }
+      if (status === 'Low Stock') {
+        return <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300 border border-red-300 dark:border-red-800 animate-pulse">▲ Low Stock</span>;
+      }
+      if (status === 'Reorder Soon') {
+        return <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">⏱ Reorder Soon</span>;
+      }
+      return <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300 border border-purple-300 dark:border-purple-800">■ Excess Stock</span>;
+    };
+
+    const PriorityBadge = ({ priority }) => {
+      if (priority === 'Critical') return <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-red-500 text-white shadow-sm shadow-red-500/30">CRITICAL</span>;
+      if (priority === 'Warning') return <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-white shadow-sm shadow-amber-500/30">WARNING</span>;
+      return <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-500 text-white shadow-sm shadow-sky-500/30">INFO</span>;
+    };
+
+    // --- MAIN APP ROOT ---
+    function App() {
+      const [products, setProducts] = useState(INITIAL_PRODUCTS_DATA);
+      const [alerts, setAlerts] = useState(INITIAL_ALERTS_DATA);
+      const [activeTab, setActiveTab] = useState('dashboard');
+      const [isLoggedIn, setIsLoggedIn] = useState(true);
+      const [theme, setTheme] = useState('light');
+      const [toasts, setToasts] = useState([]);
+      const [restockProduct, setRestockProduct] = useState(null);
+      const [restockQty, setRestockQty] = useState(100);
+      const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+      // Product Analytics filters
+      const [pSearch, setPSearch] = useState('');
+      const [pCategory, setPCategory] = useState('All');
+      const [pMovement, setPMovement] = useState('All');
+      const [pSortField, setPSortField] = useState('unitsSold');
+      const [pSortOrder, setPSortOrder] = useState('desc');
+
+      // Sales Analytics timeframe
+      const [salesTimeframe, setSalesTimeframe] = useState('Daily');
+
+      // AI pipeline active step
+      const [aiStep, setAiStep] = useState(4);
+
+      // Supermarket simulator
+      const [storeSqft, setStoreSqft] = useState(25000);
+      const [storeMonthlySales, setStoreMonthlySales] = useState(85);
+
+      // Alerts filter
+      const [alertPriorityFilter, setAlertPriorityFilter] = useState('All');
+
+      // Theme toggle effect
+      useEffect(() => {
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      }, [theme]);
+
+      const addToast = (title, message, type = 'success') => {
+        const id = Date.now() + Math.random();
+        setToasts(prev => [...prev, { id, title, message, type }]);
+        setTimeout(() => {
+          setToasts(prev => prev.filter(t => t.id !== id));
+        }, 4000);
+      };
+
+      const handleLogin = (role = 'manager') => {
+        setIsLoggedIn(true);
+        setActiveTab('dashboard');
+        addToast('Welcome Back!', `Signed in successfully as ${role === 'manager' ? 'Store Manager' : 'AI Analyst'}`);
+      };
+
+      const handleLogout = () => {
+        setIsLoggedIn(false);
+        setActiveTab('login');
+        addToast('Signed Out', 'You have been safely signed out.', 'info');
+      };
+
+      const openRestockModal = (p) => {
+        setRestockProduct(p);
+        setRestockQty(p.movement === 'FAST-MOVING' ? 300 : p.movement === 'MEDIUM-MOVING' ? 150 : 50);
+      };
+
+      const confirmRestock = (e) => {
+        e.preventDefault();
+        if (!restockProduct) return;
+        const q = parseInt(restockQty) || 0;
+        if (q <= 0) return;
+
+        setProducts(prev => prev.map(item => {
+          if (item.id === restockProduct.id) {
+            const newRem = item.remainingStock + q;
+            const newOpen = item.openingStock + q;
+            const newPct = Math.round((newRem / newOpen) * 100);
+            let newStatus = 'In Stock';
+            if (newPct <= 15) newStatus = 'Low Stock';
+            else if (newPct <= 25) newStatus = 'Reorder Soon';
+            else if (newPct > 50 && item.salesFrequency < 5) newStatus = 'Excess Stock';
+
+            return {
+              ...item,
+              remainingStock: newRem,
+              openingStock: newOpen,
+              stockPercentage: newPct,
+              stockStatus: newStatus,
+              depletionDays: Math.round((newRem / item.salesFrequency) * 10) / 10
+            };
+          }
+          return item;
+        }));
+
+        // Resolve alert
+        setAlerts(prev => prev.map(a => {
+          if (a.productId === restockProduct.id) {
+            return { ...a, read: true, actionRequired: false, message: `${a.message} [Resolved: Added ${q} units]` };
+          }
+          return a;
+        }));
+
+        addToast('Restock Completed', `Successfully added ${q} units of ${restockProduct.name}.`, 'success');
+        setRestockProduct(null);
+      };
+
+      const fastCount = products.filter(p => p.movement === 'FAST-MOVING').length;
+      const mediumCount = products.filter(p => p.movement === 'MEDIUM-MOVING').length;
+      const slowCount = products.filter(p => p.movement === 'SLOW-MOVING').length;
+      const lowStockCount = products.filter(p => p.stockStatus === 'Low Stock' || p.stockStatus === 'Reorder Soon').length;
+      const totalRevenue = products.reduce((a, b) => a + b.revenue, 0);
+      const unreadAlerts = alerts.filter(a => !a.read).length;
+      const criticalAlerts = alerts.filter(a => a.priority === 'Critical' && a.actionRequired).length;
+
+      // Filtered products for Product Analytics
+      const filteredProducts = useMemo(() => {
+        return products.filter(p => {
+          const matchText = p.name.toLowerCase().includes(pSearch.toLowerCase()) || p.category.toLowerCase().includes(pSearch.toLowerCase());
+          const matchCat = pCategory === 'All' || p.category === pCategory;
+          const matchMov = pMovement === 'All' || p.movement === pMovement;
+          return matchText && matchCat && matchMov;
+        }).sort((a, b) => {
+          let aVal = a[pSortField];
+          let bVal = b[pSortField];
+          if (typeof aVal === 'string') {
+            return pSortOrder === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+          }
+          return pSortOrder === 'asc' ? aVal - bVal : bVal - aVal;
+        });
+      }, [products, pSearch, pCategory, pMovement, pSortField, pSortOrder]);
+
+      const navItems = [
+        { id: 'dashboard', label: 'Dashboard', icon: IconDashboard },
+        { id: 'product-analytics', label: 'Product Analytics', icon: IconTable, badge: 'PPT Data' },
+        { id: 'ai-analytics', label: 'AI Analytics & Pipeline', icon: IconBrain, badge: 'AI' },
+        { id: 'inventory', label: 'Inventory Management', icon: IconBoxes },
+        { id: 'sales-analytics', label: 'Sales Analytics', icon: IconTrending },
+        { id: 'product-movement', label: 'Product Movement', icon: IconMovement, badge: 'Fast/Med/Slow' },
+        { id: 'alerts', label: 'AI Alerts', icon: IconBell, badge: unreadAlerts > 0 ? `${unreadAlerts}` : null, alertColor: criticalAlerts > 0 ? 'bg-red-500' : 'bg-emerald-500' },
+        { id: 'real-world', label: 'Real-World Impact', icon: IconBuilding, badge: '5 Use Cases' },
+        { id: 'about', label: 'About Project', icon: IconGraduation, badge: 'Sudhan B' }
+      ];
+
+      // If user is at login page or logged out
+      if (!isLoggedIn || activeTab === 'login') {
+        return (
+          <div className="min-h-screen w-full flex items-center justify-center p-4 bg-slate-950 text-white relative overflow-hidden">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-emerald-950/40 via-slate-950 to-slate-950"></div>
+            <div className="absolute -top-40 -right-40 w-96 h-96 bg-emerald-600/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-teal-600/15 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div className="relative z-10 w-full max-w-md bg-slate-900/90 border border-slate-800 backdrop-blur-xl rounded-3xl p-8 shadow-2xl">
+              <div className="text-center mb-8">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-600 via-emerald-500 to-teal-400 text-white shadow-xl shadow-emerald-500/25 mb-4">
+                  <IconSparkles className="w-8 h-8 animate-pulse" />
+                </div>
+                <h1 className="text-2xl font-black tracking-tight text-white flex items-center justify-center gap-2">
+                  <span>DMart</span>
+                  <span className="px-2 py-0.5 rounded-md text-xs font-black bg-emerald-600 text-white uppercase tracking-widest">AI</span>
+                  <span>Inventory</span>
+                </h1>
+                <p className="text-xs text-slate-400 mt-2">AI-Based Inventory & Sales Management Dashboard</p>
+              </div>
+
+              <form onSubmit={(e) => { e.preventDefault(); handleLogin('manager'); }} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Email / Store Manager ID</label>
+                  <input type="text" defaultValue="manager@dmart-ai.internal" className="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Password</label>
+                  <input type="password" defaultValue="••••••••••••" className="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+                </div>
+
+                <div className="flex items-center justify-between text-xs pt-1 text-slate-400">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" defaultChecked className="w-4 h-4 rounded border-slate-700 text-emerald-600 bg-slate-800" />
+                    <span>Remember terminal</span>
+                  </label>
+                  <span className="text-emerald-400">Demo Mode Active</span>
+                </div>
+
+                <button type="submit" className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/30">
+                  Sign In to Dashboard
+                </button>
+              </form>
+
+              <div className="mt-6 pt-6 border-t border-slate-800 text-center">
+                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-3">1-Click Fast Demo Login</p>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button onClick={() => handleLogin('manager')} className="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300">
+                    Store Manager
+                  </button>
+                  <button onClick={() => handleLogin('analyst')} className="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-teal-300">
+                    AI Analyst
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-6 pt-4 text-center border-t border-slate-800/60 text-xs text-slate-400">
+                Presented by <span className="font-bold text-white">Sudhan B</span> (B.E. CSE)<br/>
+                <span className="text-[10px] text-slate-500">Rathinam Technical Campus • 2025–2029</span>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex">
+          {/* SIDEBAR (Desktop) */}
+          <aside className="hidden lg:flex w-64 flex-col h-screen sticky top-0 bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 flex-shrink-0">
+            <div className="p-5 border-b border-gray-100 dark:border-slate-800 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
+                <IconSparkles className="w-5 h-5 animate-pulse" />
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <span className="font-extrabold text-lg tracking-tight text-gray-900 dark:text-white">DMart</span>
+                  <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-600 text-white uppercase">AI</span>
+                </div>
+                <p className="text-[11px] text-gray-400 font-medium">Inventory & Sales</p>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+              <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">Navigation</div>
+              {navItems.map(item => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveTab(item.id)}
+                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                      isActive
+                        ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-gray-400'}`} />
+                      <span>{item.label}</span>
+                    </div>
+                    {item.badge && (
+                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${item.alertColor ? `${item.alertColor} text-white` : isActive ? 'bg-emerald-700 text-white' : 'bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-400'}`}>
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Presenter Footer Badge */}
+            <div className="p-4 m-3 rounded-2xl bg-gray-50 dark:bg-slate-800/80 border border-gray-200 dark:border-slate-700 text-left">
+              <div className="flex items-center gap-2 mb-1">
+                <IconGraduation className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Presenter</span>
+              </div>
+              <p className="text-xs font-bold text-gray-900 dark:text-white">Sudhan B</p>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400">B.E. CSE • Rathinam Tech</p>
+              <p className="text-[10px] text-gray-400 mt-0.5">Academic Year 2025–2029</p>
+            </div>
+          </aside>
+
+          {/* MAIN CONTENT AREA */}
+          <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+            {/* Top Navbar */}
+            <header className="sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6 py-3.5 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-gray-200 dark:border-slate-800">
+              <div className="flex items-center gap-3">
+                <button onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)} className="lg:hidden p-2 rounded-xl text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800">
+                  <IconMenu className="w-5 h-5" />
+                </button>
+                <div>
+                  <h1 className="text-lg sm:text-xl font-black text-gray-900 dark:text-white tracking-tight capitalize">
+                    {activeTab.replace('-', ' ')}
+                  </h1>
+                  <p className="text-xs text-gray-400 hidden sm:block">DMart AI-Based Inventory & Sales Management</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 sm:gap-3">
+                <button
+                  onClick={() => addToast('Telemetry Synced', 'Real-time sales velocity recalculated.')}
+                  className="hidden md:flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-slate-700 border border-gray-200 dark:border-slate-700"
+                >
+                  <span>Simulate Feed</span>
+                </button>
+
+                <button onClick={() => setActiveTab('alerts')} className="relative p-2 rounded-xl text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800">
+                  <IconBell className="w-5 h-5" />
+                  {criticalAlerts > 0 ? (
+                    <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white animate-pulse">
+                      {criticalAlerts}
+                    </span>
+                  ) : unreadAlerts > 0 ? (
+                    <span className="absolute top-1 right-1 flex h-2 w-2 rounded-full bg-emerald-500"></span>
+                  ) : null}
+                </button>
+
+                <button onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} className="p-2 rounded-xl text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800">
+                  {theme === 'light' ? <IconMoon className="w-5 h-5" /> : <IconSun className="w-5 h-5 text-amber-400" />}
+                </button>
+
+                <div className="h-6 w-px bg-gray-200 dark:bg-slate-800"></div>
+
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-xl bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700">
+                    <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
+                      SB
+                    </div>
+                    <span className="text-xs font-bold text-gray-800 dark:text-white hidden sm:block">Sudhan B</span>
+                  </div>
+                  <button onClick={handleLogout} className="p-2 rounded-xl text-gray-400 hover:text-red-600 transition-colors" title="Sign Out">
+                    <IconClose className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </header>
+
+            {/* Mobile Drawer */}
+            {mobileSidebarOpen && (
+              <div className="lg:hidden fixed inset-0 z-50 flex">
+                <div onClick={() => setMobileSidebarOpen(false)} className="fixed inset-0 bg-black/50 backdrop-blur-sm"></div>
+                <div className="relative w-72 max-w-[80vw] h-full bg-white dark:bg-slate-900 shadow-2xl p-4 flex flex-col z-10">
+                  <div className="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-slate-800">
+                    <span className="font-black text-lg">DMart AI</span>
+                    <button onClick={() => setMobileSidebarOpen(false)} className="p-1.5"><IconClose className="w-5 h-5" /></button>
+                  </div>
+                  <div className="flex-1 overflow-y-auto py-4 space-y-1">
+                    {navItems.map(item => (
+                      <button
+                        key={item.id}
+                        onClick={() => { setActiveTab(item.id); setMobileSidebarOpen(false); }}
+                        className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold ${activeTab === item.id ? 'bg-emerald-600 text-white' : 'text-gray-700 dark:text-gray-300'}`}
+                      >
+                        <span>{item.label}</span>
+                        {item.badge && <span className="text-[10px] bg-black/10 px-1.5 py-0.5 rounded">{item.badge}</span>}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Scrollable Workspace Pages */}
+            <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+              {/* PAGE 1: DASHBOARD */}
+              {activeTab === 'dashboard' && (
+                <div className="space-y-6">
+                  {/* AI Recommendation Banner */}
+                  <div className="p-6 rounded-3xl bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white shadow-xl border border-emerald-500/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div className="flex items-start gap-4">
+                      <div className="p-3 rounded-2xl bg-emerald-500/20 text-emerald-300"><IconSparkles className="w-6 h-6 animate-pulse" /></div>
+                      <div>
+                        <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-emerald-500 text-white">AI Real-Time Insight</span>
+                        <h2 className="text-base sm:text-lg font-bold mt-1">
+                          "Rice, Milk and Biscuits have high sales frequency and may require regular restocking."
+                        </h2>
+                        <p className="text-xs text-emerald-100/70 mt-0.5">High depletion acceleration observed in staple breakfast goods. Buffer recommended.</p>
+                      </div>
+                    </div>
+                    <button onClick={() => setActiveTab('ai-analytics')} className="px-4 py-2 rounded-xl text-xs font-bold bg-white text-emerald-950 hover:bg-emerald-50 shadow-sm flex-shrink-0">
+                      View AI Predictions →
+                    </button>
+                  </div>
+
+                  {/* 6 KPI Cards */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+                    <div onClick={() => setActiveTab('product-analytics')} className="cursor-pointer p-4 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 shadow-sm hover:border-emerald-500">
+                      <p className="text-[11px] font-bold text-gray-400 uppercase">Total Products</p>
+                      <p className="text-2xl font-black text-gray-900 dark:text-white mt-1">{products.length}</p>
+                      <p className="text-[10px] text-emerald-600 font-semibold mt-0.5">Active Catalog SKUs</p>
+                    </div>
+                    <div onClick={() => setActiveTab('sales-analytics')} className="cursor-pointer p-4 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 shadow-sm hover:border-emerald-500">
+                      <p className="text-[11px] font-bold text-gray-400 uppercase">Total Sales</p>
+                      <p className="text-2xl font-black text-emerald-600 mt-1">₹{(totalRevenue/100000).toFixed(2)}L</p>
+                      <p className="text-[10px] text-gray-400 mt-0.5">+18.4% this cycle</p>
+                    </div>
+                    <div onClick={() => setActiveTab('product-movement')} className="cursor-pointer p-4 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 shadow-sm hover:border-emerald-500">
+                      <p className="text-[11px] font-bold text-gray-400 uppercase">Fast-Moving</p>
+                      <p className="text-2xl font-black text-emerald-600 mt-1">{fastCount}</p>
+                      <p className="text-[10px] text-emerald-600 font-semibold mt-0.5">&gt; 20 units / day</p>
+                    </div>
+                    <div onClick={() => setActiveTab('product-movement')} className="cursor-pointer p-4 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 shadow-sm hover:border-emerald-500">
+                      <p className="text-[11px] font-bold text-gray-400 uppercase">Medium-Moving</p>
+                      <p className="text-2xl font-black text-amber-500 mt-1">{mediumCount}</p>
+                      <p className="text-[10px] text-amber-600 font-semibold mt-0.5">5–20 units / day</p>
+                    </div>
+                    <div onClick={() => setActiveTab('product-movement')} className="cursor-pointer p-4 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 shadow-sm hover:border-emerald-500">
+                      <p className="text-[11px] font-bold text-gray-400 uppercase">Slow-Moving</p>
+                      <p className="text-2xl font-black text-rose-500 mt-1">{slowCount}</p>
+                      <p className="text-[10px] text-rose-600 font-semibold mt-0.5">&lt; 5 units / day</p>
+                    </div>
+                    <div onClick={() => setActiveTab('inventory')} className="cursor-pointer p-4 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 shadow-sm hover:border-red-500">
+                      <p className="text-[11px] font-bold text-gray-400 uppercase">Low Stock Items</p>
+                      <p className="text-2xl font-black text-red-600 mt-1">{lowStockCount}</p>
+                      <p className="text-[10px] text-red-500 font-semibold mt-0.5">Needs Replenishment</p>
+                    </div>
+                  </div>
+
+                  {/* Charts Row */}
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div className="lg:col-span-2 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 shadow-sm">
+                      <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-slate-800">
+                        <h3 className="text-base font-bold">Weekly Sales Overview</h3>
+                        <span className="text-xs text-emerald-600 font-bold">Average ₹68.5k/day</span>
+                      </div>
+                      {/* Bar chart visual */}
+                      <div className="h-56 flex items-end justify-between gap-3 pt-8 px-2">
+                        {[
+                          { day: 'Mon', val: 48500 }, { day: 'Tue', val: 52300 },
+                          { day: 'Wed', val: 49800 }, { day: 'Thu', val: 61400 },
+                          { day: 'Fri', val: 78900 }, { day: 'Sat', val: 112500 },
+                          { day: 'Sun', val: 124000 }
+                        ].map((d, i) => (
+                          <div key={i} className="flex-1 flex flex-col items-center gap-2 group">
+                            <div className="w-full bg-gray-100 dark:bg-slate-800 rounded-t-lg h-40 flex items-end p-1">
+                              <div style={{ height: `${(d.val / 130000) * 100}%` }} className="w-full rounded-md bg-gradient-to-t from-emerald-600 to-teal-400 group-hover:from-emerald-500 group-hover:to-teal-300"></div>
+                            </div>
+                            <span className="text-xs font-bold text-gray-500">{d.day}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                      <div>
+                        <h3 className="text-base font-bold pb-3 border-b border-gray-100 dark:border-slate-800">Product Movement Ratio</h3>
+                        <div className="mt-4 space-y-4 text-xs">
+                          <div>
+                            <div className="flex justify-between font-bold mb-1">
+                              <span className="text-emerald-600">Fast-Moving</span>
+                              <span>{fastCount} ({Math.round(fastCount/products.length*100)}%)</span>
+                            </div>
+                            <div className="w-full h-2.5 bg-gray-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                              <div style={{ width: `${fastCount/products.length*100}%` }} className="h-full bg-emerald-500"></div>
+                            </div>
+                          </div>
+                          <div>
+                            <div className="flex justify-between font-bold mb-1">
+                              <span className="text-amber-600">Medium-Moving</span>
+                              <span>{mediumCount} ({Math.round(mediumCount/products.length*100)}%)</span>
+                            </div>
+                            <div className="w-full h-2.5 bg-gray-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                              <div style={{ width: `${mediumCount/products.length*100}%` }} className="h-full bg-amber-500"></div>
+                            </div>
+                          </div>
+                          <div>
+                            <div className="flex justify-between font-bold mb-1">
+                              <span className="text-rose-600">Slow-Moving</span>
+                              <span>{slowCount} ({Math.round(slowCount/products.length*100)}%)</span>
+                            </div>
+                            <div className="w-full h-2.5 bg-gray-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                              <div style={{ width: `${slowCount/products.length*100}%` }} className="h-full bg-rose-500"></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="mt-4 p-3 rounded-xl bg-gray-50 dark:bg-slate-800 text-xs text-gray-500">
+                        <span className="font-bold text-gray-900 dark:text-white">Note:</span> Fast-moving goods generate 72% of store cashflow.
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Low-Stock Quick Restock Table */}
+                  <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 shadow-sm">
+                    <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-slate-800">
+                      <h3 className="text-base font-bold text-red-600 dark:text-red-400 flex items-center gap-2">
+                        <IconAlert className="w-5 h-5" /> Low-Stock Critical Action Items
+                      </h3>
+                      <button onClick={() => setActiveTab('inventory')} className="text-xs font-bold text-emerald-600 hover:underline">
+                        View Full Inventory →
+                      </button>
+                    </div>
+                    <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+                      {products.filter(p => p.stockStatus === 'Low Stock').slice(0, 3).map(p => (
+                        <div key={p.id} className="p-4 rounded-xl bg-red-50/50 dark:bg-red-950/20 border border-red-200/60 dark:border-red-900/40 flex flex-col justify-between">
+                          <div>
+                            <div className="flex items-start justify-between">
+                              <h4 className="text-xs font-bold">{p.name}</h4>
+                              <StockBadge status={p.stockStatus} />
+                            </div>
+                            <p className="text-[11px] text-gray-500 mt-1">Remaining: <span className="font-bold text-red-600">{p.remainingStock} units</span> (~{p.depletionDays} days left)</p>
+                          </div>
+                          <button onClick={() => openRestockModal(p)} className="mt-3 w-full py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm">
+                            Restock Now
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* PAGE 2: PRODUCT ANALYTICS */}
+              {activeTab === 'product-analytics' && (
+                <div className="space-y-6">
+                  {/* PPT Sample Data Disclaimer */}
+                  <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs">
+                    <p className="font-bold">Project Presentation Notice & Academic Disclaimer:</p>
+                    <p className="opacity-90 mt-0.5">
+                      This table contains sample demo data from the project presentation PPT (Aashirvaad Atta, Coca-Cola 1L, Head & Shoulders, Lizol, Electric Kettle). Designed for academic presentation and algorithm demonstration. Not actual DMart internal data.
+                    </p>
+                  </div>
+
+                  {/* Filter / Search Strip */}
+                  <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 shadow-sm space-y-4">
+                    <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+                      <div className="relative flex-1">
+                        <IconSearch className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
+                        <input
+                          type="text"
+                          value={pSearch}
+                          onChange={(e) => setPSearch(e.target.value)}
+                          placeholder="Search product name or category..."
+                          className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <select value={pCategory} onChange={(e) => setPCategory(e.target.value)} className="text-xs font-bold py-2 px-3 rounded-xl bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700">
+                          <option value="All">All Categories</option>
+                          <option value="Grocery">Grocery</option>
+                          <option value="Beverages">Beverages</option>
+                          <option value="Personal Care">Personal Care</option>
+                          <option value="Household">Household</option>
+                          <option value="Electronics">Electronics</option>
+                        </select>
+
+                        <select value={pMovement} onChange={(e) => setPMovement(e.target.value)} className="text-xs font-bold py-2 px-3 rounded-xl bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700">
+                          <option value="All">All Movements</option>
+                          <option value="FAST-MOVING">Fast-Moving</option>
+                          <option value="MEDIUM-MOVING">Medium-Moving</option>
+                          <option value="SLOW-MOVING">Slow-Moving</option>
+                        </select>
+
+                        <button onClick={() => addToast('Exported', 'Analytics exported to CSV successfully.')} className="px-3 py-2 text-xs font-bold rounded-xl bg-emerald-600 text-white hover:bg-emerald-500">
+                          Export CSV
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-xs text-gray-500 overflow-x-auto pb-1">
+                      <span className="font-bold flex-shrink-0">PPT Items:</span>
+                      {['Aashirvaad Atta', 'Coca-Cola 1L', 'Head & Shoulders', 'Lizol', 'Electric Kettle'].map(item => (
+                        <button key={item} onClick={() => setPSearch(item)} className="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-slate-800 text-[11px] font-bold hover:bg-emerald-100">
+                          {item}
+                        </button>
+                      ))}
+                      {pSearch && <button onClick={() => setPSearch('')} className="text-red-500 font-bold ml-2">Clear</button>}
+                    </div>
+                  </div>
+
+                  {/* Detailed Table */}
+                  <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-gray-50 dark:bg-slate-800/60 text-gray-400 uppercase text-[11px]">
+                          <tr>
+                            <th className="py-3 px-4 rounded-l-xl">Product Name</th>
+                            <th className="py-3 px-3">Category</th>
+                            <th className="py-3 px-3 text-right">Opening Stock</th>
+                            <th className="py-3 px-3 text-right">Units Sold</th>
+                            <th className="py-3 px-3 text-right">Remaining Stock</th>
+                            <th className="py-3 px-3 text-center">Sales Frequency</th>
+                            <th className="py-3 px-3 text-center">Movement</th>
+                            <th className="py-3 px-3">Recommendation</th>
+                            <th className="py-3 px-4 text-center rounded-r-xl">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100 dark:divide-slate-800">
+                          {filteredProducts.map(p => {
+                            const isPpt = ['prod-001','prod-002','prod-003','prod-004','prod-005'].includes(p.id);
+                            return (
+                              <tr key={p.id} className={`hover:bg-gray-50 dark:hover:bg-slate-800/50 ${isPpt ? 'bg-emerald-50/20 dark:bg-emerald-950/10' : ''}`}>
+                                <td className="py-3.5 px-4 font-bold text-gray-900 dark:text-white">
+                                  {p.name}
+                                  {isPpt && <span className="ml-1.5 px-1.5 py-0.5 rounded text-[9px] font-black bg-emerald-600 text-white">PPT</span>}
+                                </td>
+                                <td className="py-3.5 px-3">{p.category}</td>
+                                <td className="py-3.5 px-3 text-right text-gray-500">{p.openingStock}</td>
+                                <td className="py-3.5 px-3 text-right font-bold">{p.unitsSold}</td>
+                                <td className="py-3.5 px-3 text-right font-black text-emerald-600 dark:text-emerald-400">{p.remainingStock}</td>
+                                <td className="py-3.5 px-3 text-center font-bold">{p.salesFrequency} u/day</td>
+                                <td className="py-3.5 px-3 text-center"><MovementBadge type={p.movement} size="sm" /></td>
+                                <td className="py-3.5 px-3 text-[11px] text-gray-500 max-w-xs">{p.recommendation}</td>
+                                <td className="py-3.5 px-4 text-center">
+                                  <button onClick={() => openRestockModal(p)} className="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
+                                    Restock
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* PAGE 3: AI ANALYTICS */}
+              {activeTab === 'ai-analytics' && (
+                <div className="space-y-6">
+                  {/* Highlight AI Card */}
+                  <div className="p-6 rounded-3xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white shadow-xl">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-black uppercase mb-2">
+                      <IconSparkles className="w-3.5 h-3.5" /> AI Recommendation Engine
+                    </div>
+                    <h2 className="text-xl sm:text-2xl font-black">
+                      "High-demand grocery products are showing strong sales frequency. Consider increasing their reorder priority."
+                    </h2>
+                    <p className="text-xs text-emerald-100/90 mt-1 max-w-2xl">
+                      Deep velocity modeling reveals daily grocery goods (Atta, Milk, Salt) turnover 4.2x faster than supermarket average. Dynamic safety stocks calculated automatically.
+                    </p>
+                  </div>
+
+                  {/* 7-Step Visual Pipeline */}
+                  <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 shadow-sm">
+                    <h3 className="text-base font-black mb-1">Visual AI Analysis Pipeline</h3>
+                    <p className="text-xs text-gray-400 mb-6">From raw POS billing counter telemetry to automated inventory replenishment</p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-7 gap-3">
+                      {PIPELINE_STEPS.map((step, idx) => (
+                        <div
+                          key={step.step}
+                          onClick={() => setAiStep(step.step)}
+                          className={`cursor-pointer p-3.5 rounded-2xl border transition-all ${
+                            aiStep === step.step ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 shadow-md ring-2 ring-emerald-500/20' : 'bg-gray-50 dark:bg-slate-800 border-gray-200 dark:border-slate-700'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="w-6 h-6 rounded-lg bg-emerald-600 text-white text-xs font-black flex items-center justify-center">{step.step}</span>
+                            <span className="text-[10px] font-bold text-emerald-600">Active</span>
+                          </div>
+                          <h4 className="text-xs font-black text-gray-900 dark:text-white leading-tight">{step.name}</h4>
+                          <p className="text-[10px] text-gray-500 mt-1">{step.subtext}</p>
+                          <div className="mt-3 pt-2 border-t border-gray-200 dark:border-slate-700 text-[9px] font-mono text-gray-400">{step.metrics}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Demand Predictions Table */}
+                  <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 shadow-sm">
+                    <h3 className="text-base font-bold pb-3 border-b border-gray-100 dark:border-slate-800">Demand Forecasting & Stock-Out Projections</h3>
+                    <div className="overflow-x-auto mt-3">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-gray-50 dark:bg-slate-800 text-gray-400 uppercase text-[11px]">
+                          <tr>
+                            <th className="py-2.5 px-3">Product SKU</th>
+                            <th className="py-2.5 px-3 text-center">Confidence</th>
+                            <th className="py-2.5 px-3 text-right">Remaining</th>
+                            <th className="py-2.5 px-3 text-center">Predicted Stock-Out</th>
+                            <th className="py-2.5 px-3">Prescribed AI Action</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100 dark:divide-slate-800">
+                          <tr>
+                            <td className="py-3 px-3 font-bold">Aashirvaad Atta (10kg)</td>
+                            <td className="py-3 px-3 text-center text-emerald-600 font-black">96.4%</td>
+                            <td className="py-3 px-3 text-right font-bold">150 units</td>
+                            <td className="py-3 px-3 text-center text-red-600 font-extrabold">4.8 Days</td>
+                            <td className="py-3 px-3 text-gray-500">Trigger automatic PO for 450 bags before Friday evening</td>
+                          </tr>
+                          <tr>
+                            <td className="py-3 px-3 font-bold">Coca-Cola 1L Pet</td>
+                            <td className="py-3 px-3 text-center text-emerald-600 font-black">92.1%</td>
+                            <td className="py-3 px-3 text-right font-bold">180 units</td>
+                            <td className="py-3 px-3 text-center text-amber-600 font-extrabold">7.2 Days</td>
+                            <td className="py-3 px-3 text-gray-500">Double distributor delivery allotment for Saturday morning</td>
+                          </tr>
+                          <tr>
+                            <td className="py-3 px-3 font-bold">Amul Taaza Milk (1L)</td>
+                            <td className="py-3 px-3 text-center text-emerald-600 font-black">98.7%</td>
+                            <td className="py-3 px-3 text-right font-bold">80 units</td>
+                            <td className="py-3 px-3 text-center text-red-600 font-extrabold">1.9 Days</td>
+                            <td className="py-3 px-3 text-gray-500">Daily replenishment imperative; zero holding buffer permissible</td>
+                          </tr>
+                          <tr>
+                            <td className="py-3 px-3 font-bold">Lizol Floor Cleaner</td>
+                            <td className="py-3 px-3 text-center text-blue-600 font-black">89.5%</td>
+                            <td className="py-3 px-3 text-right font-bold">180 units</td>
+                            <td className="py-3 px-3 text-center text-purple-600 font-extrabold">44 Days</td>
+                            <td className="py-3 px-3 text-gray-500">Flag excess stock; pair with Surf Excel as combo pack</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* PAGE 4: INVENTORY MANAGEMENT */}
+              {activeTab === 'inventory' && (
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800">
+                      <p className="text-[11px] font-bold text-gray-400 uppercase">Total Units in Store</p>
+                      <p className="text-2xl font-black mt-1">{products.reduce((a,b)=>a+b.remainingStock, 0).toLocaleString()}</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800">
+                      <p className="text-[11px] font-bold text-red-500 uppercase">Critical Low Stock</p>
+                      <p className="text-2xl font-black text-red-600 mt-1">{lowStockCount}</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800">
+                      <p className="text-[11px] font-bold text-emerald-500 uppercase">Normal Stock</p>
+                      <p className="text-2xl font-black text-emerald-600 mt-1">{products.filter(p=>p.stockStatus==='In Stock').length}</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800">
+                      <p className="text-[11px] font-bold text-purple-500 uppercase">Excess Stock</p>
+                      <p className="text-2xl font-black text-purple-600 mt-1">{products.filter(p=>p.stockStatus==='Excess Stock').length}</p>
+                    </div>
+                  </div>
+
+                  <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-gray-50 dark:bg-slate-800 text-gray-400 uppercase text-[11px]">
+                          <tr>
+                            <th className="py-3 px-4">SKU Name</th>
+                            <th className="py-3 px-3 text-center">Movement</th>
+                            <th className="py-3 px-3 text-right">Remaining Units</th>
+                            <th className="py-3 px-4 text-center" style={{ minWidth: '150px' }}>Stock Level %</th>
+                            <th className="py-3 px-3 text-center">Reorder Status</th>
+                            <th className="py-3 px-4 text-center">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100 dark:divide-slate-800">
+                          {products.map(p => (
+                            <tr key={p.id} className="hover:bg-gray-50 dark:hover:bg-slate-800/50">
+                              <td className="py-3.5 px-4 font-bold">{p.name}</td>
+                              <td className="py-3.5 px-3 text-center"><MovementBadge type={p.movement} size="sm" /></td>
+                              <td className="py-3.5 px-3 text-right font-black">{p.remainingStock}</td>
+                              <td className="py-3.5 px-4 text-center">
+                                <div className="space-y-1">
+                                  <div className="flex justify-between text-[10px] font-bold">
+                                    <span>Capacity</span>
+                                    <span>{p.stockPercentage}%</span>
+                                  </div>
+                                  <div className="w-full h-2 bg-gray-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                    <div style={{ width: `${p.stockPercentage}%` }} className={`h-full ${p.stockPercentage <= 15 ? 'bg-red-500' : p.stockPercentage <= 25 ? 'bg-amber-500' : 'bg-emerald-500'}`}></div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 text-center"><StockBadge status={p.stockStatus} /></td>
+                              <td className="py-3.5 px-4 text-center">
+                                <button onClick={() => openRestockModal(p)} className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
+                                  Restock Now
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* PAGE 5: SALES ANALYTICS */}
+              {activeTab === 'sales-analytics' && (
+                <div className="space-y-6">
+                  <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                    <div>
+                      <h2 className="text-lg font-black">Sales Performance & Trends</h2>
+                      <p className="text-xs text-gray-400">Switch timeframe between Daily, Weekly, and Monthly views</p>
+                    </div>
+                    <div className="flex items-center p-1 bg-gray-100 dark:bg-slate-800 rounded-xl">
+                      {['Daily', 'Weekly', 'Monthly'].map(tf => (
+                        <button
+                          key={tf}
+                          onClick={() => setSalesTimeframe(tf)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold ${salesTimeframe === tf ? 'bg-emerald-600 text-white' : 'text-gray-500'}`}
+                        >
+                          {tf}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Top-Selling vs Slow-Moving Matrix */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800">
+                      <h3 className="text-base font-bold text-emerald-600 mb-3">Top-Selling Products (High Turn)</h3>
+                      <div className="space-y-2.5">
+                        {products.filter(p => p.movement === 'FAST-MOVING').slice(0, 4).map((p, i) => (
+                          <div key={p.id} className="flex items-center justify-between p-3 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20">
+                            <span className="font-bold text-xs">{i+1}. {p.name}</span>
+                            <span className="text-xs font-black text-emerald-600">{p.unitsSold} sold (₹{p.revenue.toLocaleString()})</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800">
+                      <h3 className="text-base font-bold text-rose-600 mb-3">Slow-Moving Products (Attention)</h3>
+                      <div className="space-y-2.5">
+                        {products.filter(p => p.movement === 'SLOW-MOVING').map((p, i) => (
+                          <div key={p.id} className="flex items-center justify-between p-3 rounded-xl bg-rose-50/50 dark:bg-rose-950/20">
+                            <span className="font-bold text-xs">{i+1}. {p.name}</span>
+                            <span className="text-xs font-black text-rose-600">{p.remainingStock} unsold (~{p.depletionDays} days)</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* PAGE 6: PRODUCT MOVEMENT */}
+              {activeTab === 'product-movement' && (
+                <div className="space-y-6">
+                  <div className="p-6 rounded-3xl bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white">
+                    <h2 className="text-xl sm:text-2xl font-black">Product Movement Classification</h2>
+                    <p className="text-xs text-gray-300 mt-1">Comparative breakdown between Fast-Moving, Medium-Moving, and Slow-Moving supermarket inventory.</p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {/* FAST */}
+                    <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border-2 border-emerald-500/40 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <span className="p-2.5 rounded-xl bg-emerald-600 text-white font-black"><IconZap className="w-5 h-5" /></span>
+                        <span className="text-xs font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-2 py-1 rounded-full">{fastCount} SKUs</span>
+                      </div>
+                      <h3 className="text-lg font-black">FAST-MOVING</h3>
+                      <ul className="text-xs space-y-2 text-gray-600 dark:text-gray-300">
+                        <li>• <strong>High sales frequency</strong> (Turnover &gt; 20 u/day)</li>
+                        <li>• Frequently purchased daily consumer items</li>
+                        <li>• Higher customer demand & constant repeat rate</li>
+                        <li>• Requires regular restocking & buffer</li>
+                        <li className="text-red-500 font-bold">• Operational Risk: Stock-out & lost sales</li>
+                      </ul>
+                      <div className="pt-3 border-t border-gray-100 dark:border-slate-800 text-[11px] text-gray-400">
+                        <strong>PPT Items:</strong> Aashirvaad Atta, Coca-Cola 1L
+                      </div>
+                    </div>
+
+                    {/* MEDIUM */}
+                    <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border-2 border-amber-500/40 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <span className="p-2.5 rounded-xl bg-amber-500 text-white font-black"><IconSparkles className="w-5 h-5" /></span>
+                        <span className="text-xs font-bold text-amber-600 bg-amber-50 dark:bg-amber-950 px-2 py-1 rounded-full">{mediumCount} SKUs</span>
+                      </div>
+                      <h3 className="text-lg font-black">MEDIUM-MOVING</h3>
+                      <ul className="text-xs space-y-2 text-gray-600 dark:text-gray-300">
+                        <li>• <strong>Moderate sales frequency</strong> (5–20 u/day)</li>
+                        <li>• Predictable purchase & replenishment cycle</li>
+                        <li>• Stable customer demand across weeks</li>
+                        <li>• Bi-weekly warehouse supply cadence</li>
+                        <li className="text-amber-500 font-bold">• Healthy inventory balance</li>
+                      </ul>
+                      <div className="pt-3 border-t border-gray-100 dark:border-slate-800 text-[11px] text-gray-400">
+                        <strong>PPT Item:</strong> Head & Shoulders Shampoo
+                      </div>
+                    </div>
+
+                    {/* SLOW */}
+                    <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border-2 border-rose-500/40 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <span className="p-2.5 rounded-xl bg-rose-500 text-white font-black"><IconAlert className="w-5 h-5" /></span>
+                        <span className="text-xs font-bold text-rose-600 bg-rose-50 dark:bg-rose-950 px-2 py-1 rounded-full">{slowCount} SKUs</span>
+                      </div>
+                      <h3 className="text-lg font-black">SLOW-MOVING</h3>
+                      <ul className="text-xs space-y-2 text-gray-600 dark:text-gray-300">
+                        <li>• <strong>Low sales frequency</strong> (&lt; 5 u/day)</li>
+                        <li>• Purchased occasionally / specialty goods</li>
+                        <li>• Lower customer demand sensitivity</li>
+                        <li>• Long shelf residency & stagnant stock</li>
+                        <li className="text-rose-500 font-bold">• Operational Risk: Excess stock & holding costs</li>
+                      </ul>
+                      <div className="pt-3 border-t border-gray-100 dark:border-slate-800 text-[11px] text-gray-400">
+                        <strong>PPT Items:</strong> Lizol Floor Cleaner, Electric Kettle
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* PAGE 7: AI ALERTS */}
+              {activeTab === 'alerts' && (
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="text-lg font-black">AI Early Warning Alerts</h2>
+                      <p className="text-xs text-gray-400">Actionable notifications with priority classifications</p>
+                    </div>
+                    <div className="flex gap-1.5">
+                      {['All', 'Critical', 'Warning', 'Information'].map(p => (
+                        <button
+                          key={p}
+                          onClick={() => setAlertPriorityFilter(p)}
+                          className={`px-3 py-1 rounded-xl text-xs font-bold ${alertPriorityFilter === p ? 'bg-emerald-600 text-white' : 'bg-gray-100 dark:bg-slate-800'}`}
+                        >
+                          {p}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    {alerts.filter(a => alertPriorityFilter === 'All' || a.priority === alertPriorityFilter).map(alert => (
+                      <div key={alert.id} className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 flex items-center justify-between gap-4">
+                        <div>
+                          <div className="flex items-center gap-2 mb-1">
+                            <PriorityBadge priority={alert.priority} />
+                            <span className="text-xs font-bold text-gray-400">{alert.category}</span>
+                            <span className="text-xs text-gray-400">• {alert.timestamp}</span>
+                          </div>
+                          <h4 className="text-sm font-bold">{alert.title}</h4>
+                          <p className="text-xs text-gray-500 mt-0.5">{alert.message}</p>
+                        </div>
+
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                          {alert.actionRequired && (
+                            <button
+                              onClick={() => {
+                                const prod = products.find(p => p.id === alert.productId);
+                                if (prod) openRestockModal(prod);
+                              }}
+                              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white"
+                            >
+                              {alert.actionText || 'Restock'}
+                            </button>
+                          )}
+                          <button
+                            onClick={() => {
+                              setAlerts(prev => prev.filter(a => a.id !== alert.id));
+                              addToast('Dismissed', 'Alert removed.');
+                            }}
+                            className="p-1.5 text-gray-400 hover:text-red-500"
+                          >
+                            <IconClose className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* PAGE 8: REAL-WORLD IMPACT */}
+              {activeTab === 'real-world' && (
+                <div className="space-y-6">
+                  <div className="p-6 rounded-3xl bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white">
+                    <h2 className="text-xl sm:text-2xl font-black">Supermarket Business Impact</h2>
+                    <p className="text-xs text-gray-300 mt-1">Transforming retail operations through intelligent data loops</p>
+                  </div>
+
+                  {/* Impact Flow */}
+                  <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800">
+                    <h3 className="text-base font-bold mb-4">Supermarket Workflow Loop</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+                      {[
+                        { s: '1', t: 'Sales Data', d: 'Continuous billing point checkout logging' },
+                        { s: '2', t: 'Identify High-Demand', d: 'Filter fast-moving goods needing attention' },
+                        { s: '3', t: 'Predict Future Demand', d: '7-day neural forecast factoring peak days' },
+                        { s: '4', t: 'Maintain Stock', d: 'Avoid both stock-outs and excess deadweight' },
+                        { s: '5', t: 'Improve Store Efficiency', d: 'Maximized capital turn and customer loyalty' }
+                      ].map(item => (
+                        <div key={item.s} className="p-4 rounded-2xl bg-gray-50 dark:bg-slate-800">
+                          <span className="w-6 h-6 rounded-lg bg-emerald-600 text-white text-xs font-black flex items-center justify-center mb-2">{item.s}</span>
+                          <h4 className="text-xs font-bold">{item.t}</h4>
+                          <p className="text-[11px] text-gray-500 mt-1">{item.d}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* 5 AI Applications */}
+                  <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800">
+                    <h3 className="text-base font-bold mb-4">5 High-Impact AI Applications in Supermarkets</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                      <div className="p-4 rounded-2xl bg-gray-50 dark:bg-slate-800">
+                        <h4 className="font-bold text-emerald-600">1. Demand Forecasting</h4>
+                        <p className="text-gray-500 mt-1">Predicts customer buying volume days in advance using historical frequency.</p>
+                      </div>
+                      <div className="p-4 rounded-2xl bg-gray-50 dark:bg-slate-800">
+                        <h4 className="font-bold text-emerald-600">2. Inventory Prediction</h4>
+                        <p className="text-gray-500 mt-1">Calculates exact stock-out dates to prevent empty shelves during peak hours.</p>
+                      </div>
+                      <div className="p-4 rounded-2xl bg-gray-50 dark:bg-slate-800">
+                        <h4 className="font-bold text-emerald-600">3. Product Recommendation</h4>
+                        <p className="text-gray-500 mt-1">Pairs slow-moving items with high-velocity staples as combo packs.</p>
+                      </div>
+                      <div className="p-4 rounded-2xl bg-gray-50 dark:bg-slate-800">
+                        <h4 className="font-bold text-emerald-600">4. Automated Restocking Alerts</h4>
+                        <p className="text-gray-500 mt-1">Early warning triggers sent directly to floor managers and suppliers.</p>
+                      </div>
+                      <div className="p-4 rounded-2xl bg-gray-50 dark:bg-slate-800">
+                        <h4 className="font-bold text-emerald-600">5. Sales Trend Analysis</h4>
+                        <p className="text-gray-500 mt-1">Granular breakdown across departments to optimize floor layout and margins.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Simulator */}
+                  <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800">
+                    <h3 className="text-base font-bold mb-2">Supermarket ROI Simulator</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                      <div>
+                        <div className="flex justify-between text-xs font-bold mb-1">
+                          <span>Monthly Sales: ₹{storeMonthlySales} Lakhs</span>
+                        </div>
+                        <input type="range" min="20" max="200" value={storeMonthlySales} onChange={(e)=>setStoreMonthlySales(parseInt(e.target.value))} className="w-full accent-emerald-600" />
+                      </div>
+                      <div className="grid grid-cols-2 gap-3 text-center">
+                        <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40">
+                          <p className="text-[10px] font-bold text-emerald-600">Recovered Sales</p>
+                          <p className="text-xl font-black text-emerald-700 dark:text-emerald-300 mt-0.5">+₹{(storeMonthlySales*0.045).toFixed(1)}L</p>
+                        </div>
+                        <div className="p-3 rounded-xl bg-teal-50 dark:bg-teal-950/40">
+                          <p className="text-[10px] font-bold text-teal-600">Saved Holding Waste</p>
+                          <p className="text-xl font-black text-teal-700 dark:text-teal-300 mt-0.5">₹{(storeMonthlySales*0.032).toFixed(1)}L</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* PAGE 9: ABOUT PROJECT */}
+              {activeTab === 'about' && (
+                <div className="space-y-6 max-w-4xl mx-auto">
+                  {/* Spotlight Card */}
+                  <div className="p-8 rounded-3xl bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                    <div className="space-y-2">
+                      <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-black uppercase">Project Presentation</span>
+                      <h1 className="text-2xl sm:text-3xl font-black">DMart – AI-Based Inventory & Sales Management</h1>
+                      <p className="text-xs sm:text-sm text-emerald-100/80">College Academic Engineering Presentation</p>
+                    </div>
+
+                    <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 text-left min-w-[240px]">
+                      <p className="text-[10px] font-black uppercase tracking-wider text-emerald-300">Project Presented By</p>
+                      <p className="text-lg font-black text-white mt-0.5">Sudhan B</p>
+                      <p className="text-xs text-emerald-100 font-semibold">B.E. Computer Science and Engineering</p>
+                      <p className="text-xs text-gray-300 mt-1">Rathinam Technical Campus</p>
+                      <p className="text-[11px] text-gray-400 font-mono mt-0.5">Academic Year 2025–2029</p>
+                    </div>
+                  </div>
+
+                  {/* Purpose */}
+                  <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800">
+                    <h3 className="text-base font-black mb-2">Project Purpose</h3>
+                    <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800">
+                      <p className="text-base font-bold text-emerald-900 dark:text-emerald-100 italic">
+                        "To analyze product sales data and identify Fast-Moving, Medium-Moving and Slow-Moving products."
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* 6 Objectives */}
+                  <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800">
+                    <h3 className="text-base font-black mb-4">6 Project Objectives</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {[
+                        { id: 1, t: 'Analyze historical sales data', d: 'Ingest checkout streams to extract sales patterns and volume velocity.' },
+                        { id: 2, t: 'Calculate product sales frequency', d: 'Compute daily units sold run-rates and rolling replenishment cycles.' },
+                        { id: 3, t: 'Classify products based on movement', d: 'Segment into Fast-Moving, Medium-Moving, and Slow-Moving tiers.' },
+                        { id: 4, t: 'Identify products needing frequent restocking', d: 'Detect high-demand essentials (Atta, Milk) to prevent stock-outs.' },
+                        { id: 5, t: 'Identify products with low demand', d: 'Spot sluggish goods (Lizol, Kettle) to cut holding costs.' },
+                        { id: 6, t: 'Support better inventory decisions', d: 'Empower store managers with early warning AI recommendations.' }
+                      ].map(obj => (
+                        <div key={obj.id} className="p-3.5 rounded-xl bg-gray-50 dark:bg-slate-800 flex items-start gap-3">
+                          <span className="w-6 h-6 rounded-lg bg-emerald-600 text-white font-black text-xs flex items-center justify-center flex-shrink-0">{obj.id}</span>
+                          <div>
+                            <h4 className="text-xs font-bold text-gray-900 dark:text-white">{obj.t}</h4>
+                            <p className="text-[11px] text-gray-500 mt-0.5">{obj.d}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </main>
+          </div>
+
+          {/* INTERACTIVE RESTOCK MODAL */}
+          {restockProduct && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+              <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl border border-gray-200 dark:border-slate-800 space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-slate-800">
+                  <div>
+                    <h3 className="text-base font-black">Restock SKU</h3>
+                    <p className="text-xs text-gray-400">{restockProduct.name}</p>
+                  </div>
+                  <button onClick={() => setRestockProduct(null)} className="p-1.5"><IconClose className="w-5 h-5" /></button>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-slate-800 text-xs flex justify-between">
+                  <div>
+                    <p className="text-gray-400">Current Stock</p>
+                    <p className="font-bold text-sm mt-0.5">{restockProduct.remainingStock} units</p>
+                  </div>
+                  <div>
+                    <p className="text-gray-400">Velocity</p>
+                    <p className="font-bold text-sm text-emerald-600 mt-0.5">{restockProduct.salesFrequency} u/day</p>
+                  </div>
+                  <div>
+                    <p className="text-gray-400">Unit Price</p>
+                    <p className="font-bold text-sm mt-0.5">₹{restockProduct.unitPrice}</p>
+                  </div>
+                </div>
+
+                <form onSubmit={confirmRestock} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-gray-400 mb-1">Replenish Quantity (Units)</label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={restockQty}
+                      onChange={(e) => setRestockQty(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-bold text-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                    <div className="flex gap-2 mt-2">
+                      {[50, 100, 250, 500].map(val => (
+                        <button key={val} type="button" onClick={() => setRestockQty(val)} className="px-2.5 py-1 text-xs rounded-lg bg-gray-100 dark:bg-slate-800 font-bold">
+                          +{val}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-xs flex justify-between font-bold text-emerald-800 dark:text-emerald-300">
+                    <span>Estimated Total Cost:</span>
+                    <span>₹{(restockQty * restockProduct.unitPrice).toLocaleString()}</span>
+                  </div>
+
+                  <div className="flex justify-end gap-2 pt-2">
+                    <button type="button" onClick={() => setRestockProduct(null)} className="px-4 py-2 text-xs font-bold text-gray-500">Cancel</button>
+                    <button type="submit" className="px-6 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md">
+                      Confirm Restock
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* TOAST CONTAINER */}
+          <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none">
+            {toasts.map(t => (
+              <div key={t.id} className="pointer-events-auto p-4 rounded-xl bg-white dark:bg-slate-900 border border-emerald-500/40 shadow-xl text-xs flex items-center gap-3">
+                <IconCheck className="w-5 h-5 text-emerald-500 flex-shrink-0" />
+                <div>
+                  <h4 className="font-bold">{t.title}</h4>
+                  <p className="text-gray-500 mt-0.5">{t.message}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
